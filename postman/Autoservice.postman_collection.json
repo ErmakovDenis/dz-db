@@ -1,0 +1,700 @@
+{
+  "info": {
+    "_postman_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+    "name": "autoservice",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8090"
+    },
+    {
+      "key": "ownerId",
+      "value": ""
+    },
+    {
+      "key": "carId",
+      "value": ""
+    },
+    {
+      "key": "serviceId",
+      "value": ""
+    },
+    {
+      "key": "serviceId2",
+      "value": ""
+    },
+    {
+      "key": "workOrderId",
+      "value": ""
+    },
+    {
+      "key": "ownerPhone",
+      "value": "+79009998877"
+    },
+    {
+      "key": "carVin",
+      "value": "XTA210990Y9988776"
+    },
+    {
+      "key": "licensePlate",
+      "value": "C789EF777"
+    },
+    {
+      "key": "policyNumber",
+      "value": "OSAGO-POSTMAN-001"
+    },
+    {
+      "key": "serviceCode",
+      "value": "POSTMAN-ALIGN"
+    },
+    {
+      "key": "serviceCode2",
+      "value": "POSTMAN-BRAKE"
+    }
+  ],
+  "item": [
+    {
+      "name": "1 создание",
+      "item": [
+        {
+          "name": "создать владельца",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('201', () => pm.response.to.have.status(201));",
+                  "const b = pm.response.json();",
+                  "pm.collectionVariables.set('ownerId', String(b.id));",
+                  "pm.test('есть id', () => pm.expect(b.id).to.be.ok);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Сидоров Алексей\",\n  \"phone\": \"{{ownerPhone}}\",\n  \"email\": \"sidorov@mail.ru\"\n}"
+            },
+            "url": "{{baseUrl}}/api/owners"
+          }
+        },
+        {
+          "name": "создать машину",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('201', () => pm.response.to.have.status(201));",
+                  "const b = pm.response.json();",
+                  "pm.collectionVariables.set('carId', String(b.id));",
+                  "pm.test('owner ок', () => pm.expect(b.owner.id).to.eql(Number(pm.collectionVariables.get('ownerId'))));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"vin\": \"{{carVin}}\",\n  \"brand\": \"Kia\",\n  \"model\": \"Rio\",\n  \"year\": 2021,\n  \"licensePlate\": \"{{licensePlate}}\",\n  \"ownerId\": {{ownerId}}\n}"
+            },
+            "url": "{{baseUrl}}/api/cars"
+          }
+        },
+        {
+          "name": "создать полис",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('201', () => pm.response.to.have.status(201));",
+                  "const b = pm.response.json();",
+                  "pm.test('полис на машину', () => pm.expect(b.car.id).to.eql(Number(pm.collectionVariables.get('carId'))));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"policyNumber\": \"{{policyNumber}}\",\n  \"insurer\": \"Согласие\",\n  \"validFrom\": \"2026-01-01\",\n  \"validTo\": \"2026-12-31\",\n  \"coverageAmount\": 450000,\n  \"carId\": {{carId}}\n}"
+            },
+            "url": "{{baseUrl}}/api/insurance-policies"
+          }
+        },
+        {
+          "name": "создать услугу 1",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('201', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('serviceId', String(pm.response.json().id));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"{{serviceCode}}\",\n  \"name\": \"Развал\",\n  \"description\": \"углы\",\n  \"basePrice\": 2800\n}"
+            },
+            "url": "{{baseUrl}}/api/services"
+          }
+        },
+        {
+          "name": "создать услугу 2",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('201', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('serviceId2', String(pm.response.json().id));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"{{serviceCode2}}\",\n  \"name\": \"Колодки\",\n  \"description\": \"передние\",\n  \"basePrice\": 5200\n}"
+            },
+            "url": "{{baseUrl}}/api/services"
+          }
+        },
+        {
+          "name": "создать заказ-наряд",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('201', () => pm.response.to.have.status(201));",
+                  "const b = pm.response.json();",
+                  "pm.collectionVariables.set('workOrderId', String(b.id));",
+                  "pm.test('связи ок', () => {",
+                  "  pm.expect(b.car.id).to.eql(Number(pm.collectionVariables.get('carId')));",
+                  "  pm.expect(b.serviceItem.id).to.eql(Number(pm.collectionVariables.get('serviceId')));",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"orderDate\": \"2026-11-25\",\n  \"cost\": 2800,\n  \"status\": \"NEW\",\n  \"comment\": \"тест\",\n  \"carId\": {{carId}},\n  \"serviceItemId\": {{serviceId}}\n}"
+            },
+            "url": "{{baseUrl}}/api/work-orders"
+          }
+        },
+        {
+          "name": "создать заказ-наряд 2",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('201', () => pm.response.to.have.status(201));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"orderDate\": \"2026-11-25\",\n  \"cost\": 5200,\n  \"status\": \"IN_PROGRESS\",\n  \"comment\": \"еще один\",\n  \"carId\": {{carId}},\n  \"serviceItemId\": {{serviceId2}}\n}"
+            },
+            "url": "{{baseUrl}}/api/work-orders"
+          }
+        }
+      ]
+    },
+    {
+      "name": "2 запросы",
+      "item": [
+        {
+          "name": "владелец по телефону",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.test('телефон', () => pm.expect(pm.response.json().phone).to.eql(pm.collectionVariables.get('ownerPhone')));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/owners/by-phone?phone={{ownerPhone}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "owners",
+                "by-phone"
+              ],
+              "query": [
+                {
+                  "key": "phone",
+                  "value": "{{ownerPhone}}",
+                  "description": "плюс кодируется сам"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "владелец по id",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/owners/{{ownerId}}"
+          }
+        },
+        {
+          "name": "машины по бренду",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.test('есть kia', () => pm.expect(pm.response.json().length).to.be.above(0));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/cars?brand=Kia",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "cars"
+              ],
+              "query": [
+                {
+                  "key": "brand",
+                  "value": "Kia"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "машины владельца",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.test('не пусто', () => pm.expect(pm.response.json()).to.be.an('array').that.is.not.empty);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/cars/by-owner/{{ownerId}}"
+          }
+        },
+        {
+          "name": "машина с полисом",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.test('полис есть', () => pm.expect(pm.response.json().insurancePolicy).to.not.be.null);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/cars/{{carId}}"
+          }
+        },
+        {
+          "name": "полис по номеру (native)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.test('номер', () => pm.expect(pm.response.json().policyNumber).to.eql(pm.collectionVariables.get('policyNumber')));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/insurance-policies/by-license-plate?licensePlate={{licensePlate}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "insurance-policies",
+                "by-license-plate"
+              ],
+              "query": [
+                {
+                  "key": "licensePlate",
+                  "value": "{{licensePlate}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "активные услуги",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/services"
+          }
+        },
+        {
+          "name": "заказы по статусу",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.response.json().forEach(x => pm.expect(x.status).to.eql('IN_PROGRESS'));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/work-orders/by-status?status=IN_PROGRESS",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "work-orders",
+                "by-status"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "IN_PROGRESS"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "заказы по vin",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.test('минимум 2', () => pm.expect(pm.response.json().length).to.be.at.least(2));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/work-orders/by-vin?vin={{carVin}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "work-orders",
+                "by-vin"
+              ],
+              "query": [
+                {
+                  "key": "vin",
+                  "value": "{{carVin}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "поиск criteria",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.test('есть результат', () => pm.expect(pm.response.json().length).to.be.above(0));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/work-orders/search?status=NEW&carId={{carId}}&minCost=2000",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "work-orders",
+                "search"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "NEW"
+                },
+                {
+                  "key": "carId",
+                  "value": "{{carId}}"
+                },
+                {
+                  "key": "minCost",
+                  "value": "2000"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "сменить статус",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.test('DONE', () => pm.expect(pm.response.json().status).to.eql('DONE'));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/work-orders/{{workOrderId}}/status?status=DONE",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "work-orders",
+                "{{workOrderId}}",
+                "status"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "DONE"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3 ошибки",
+      "item": [
+        {
+          "name": "не найден",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('404', () => pm.response.to.have.status(404));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/owners/999999"
+          }
+        },
+        {
+          "name": "плохой email",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('400', () => pm.response.to.have.status(400));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Test\",\n  \"phone\": \"+79001112233\",\n  \"email\": \"bad\"\n}"
+            },
+            "url": "{{baseUrl}}/api/owners"
+          }
+        },
+        {
+          "name": "второй полис на ту же машину",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('400', () => pm.response.to.have.status(400));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"policyNumber\": \"OSAGO-DUPLICATE\",\n  \"insurer\": \"Test\",\n  \"validFrom\": \"2026-01-01\",\n  \"validTo\": \"2026-12-31\",\n  \"coverageAmount\": 100000,\n  \"carId\": {{carId}}\n}"
+            },
+            "url": "{{baseUrl}}/api/insurance-policies"
+          }
+        }
+      ]
+    }
+  ]
+}
