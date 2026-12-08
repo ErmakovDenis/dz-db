@@ -1,5 +1,6 @@
 package ru.dz.autoservice.repository;
 
+import java.math.BigDecimal;
 import java.util.List;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -17,4 +18,17 @@ public interface WorkOrderRepository extends JpaRepository<WorkOrder, Long> {
             order by wo.orderDate desc
             """)
     List<WorkOrder> findAllByCarVin(@Param("vin") String vin);
+
+    @Query("""
+            select wo.serviceItem.id as serviceId, coalesce(sum(wo.cost), 0) as total
+            from WorkOrder wo
+            group by wo.serviceItem.id
+            """)
+    List<ServiceCostSum> sumCostByService();
+
+    interface ServiceCostSum {
+        Long getServiceId();
+
+        BigDecimal getTotal();
+    }
 }

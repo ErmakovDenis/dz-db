@@ -13,6 +13,12 @@ spring:
       hibernate:
         format_sql: true
     show-sql: true
+  data:
+    redis:
+      host: localhost
+      port: 6380
+  cache:
+    type: redis
 
 server:
   port: 8090
@@ -24,3 +30,5 @@ logging:
 autoservice:
   demo:
     enabled: true
+  rate-limit:
+    work-orders-per-minute: 3

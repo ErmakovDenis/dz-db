@@ -695,6 +695,211 @@
           }
         }
       ]
+    },
+    {
+      "name": "4 redis",
+      "item": [
+        {
+          "name": "услуга из кэша",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/services/1"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "услуга ещё раз",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/services/1"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "обновить услугу",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/services/1",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Замена масла\",\n  \"description\": \"из postman\",\n  \"basePrice\": 3600\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "топ рейтинга",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/rating/services/top?limit=5",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "rating",
+                "services",
+                "top"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "5"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "место услуги",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/rating/services/1"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "заказ 1",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/work-orders",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"orderDate\": \"2026-12-07\",\n  \"cost\": 1000,\n  \"status\": \"NEW\",\n  \"comment\": \"lim1\",\n  \"carId\": 1,\n  \"serviceItemId\": 1\n}"
+            }
+          }
+        },
+        {
+          "name": "заказ 2",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/work-orders",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"orderDate\": \"2026-12-07\",\n  \"cost\": 1000,\n  \"status\": \"NEW\",\n  \"comment\": \"lim2\",\n  \"carId\": 1,\n  \"serviceItemId\": 1\n}"
+            }
+          }
+        },
+        {
+          "name": "заказ 3",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/work-orders",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"orderDate\": \"2026-12-07\",\n  \"cost\": 1000,\n  \"status\": \"NEW\",\n  \"comment\": \"lim3\",\n  \"carId\": 1,\n  \"serviceItemId\": 1\n}"
+            }
+          }
+        },
+        {
+          "name": "заказ 4 (429)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/work-orders",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"orderDate\": \"2026-12-07\",\n  \"cost\": 1000,\n  \"status\": \"NEW\",\n  \"comment\": \"lim4\",\n  \"carId\": 1,\n  \"serviceItemId\": 1\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('429', () => pm.response.to.have.status(429));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
     }
   ]
 }

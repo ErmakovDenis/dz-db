@@ -6,20 +6,25 @@ import jakarta.persistence.criteria.CriteriaQuery;
 import jakarta.persistence.criteria.Predicate;
 import jakarta.persistence.criteria.Root;
 import java.math.BigDecimal;
+import java.time.Duration;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import ru.dz.autoservice.entity.Car;
 import ru.dz.autoservice.entity.ServiceItem;
 import ru.dz.autoservice.entity.WorkOrder;
 import ru.dz.autoservice.entity.WorkOrderStatus;
+import ru.dz.autoservice.exception.RateLimitExceededException;
 import ru.dz.autoservice.exception.ResourceNotFoundException;
 import ru.dz.autoservice.repository.CarRepository;
 import ru.dz.autoservice.repository.ServiceItemRepository;
 import ru.dz.autoservice.repository.WorkOrderRepository;
+import ru.dz.autoservice.service.RateLimiter;
+import ru.dz.autoservice.service.ServiceRatingService;
 import ru.dz.autoservice.service.WorkOrderFilter;
 import ru.dz.autoservice.service.WorkOrderService;
 
@@ -32,6 +37,11 @@ public class WorkOrderServiceImpl implements WorkOrderService {
     private final CarRepository carRepository;
     private final ServiceItemRepository serviceItemRepository;
     private final EntityManager entityManager;
+    private final RateLimiter rateLimiter;
+    private final ServiceRatingService serviceRatingService;
+
+    @Value("${autoservice.rate-limit.work-orders-per-minute:3}")
+    private int workOrdersPerMinute;
 
     @Override
     public WorkOrder create(
@@ -42,6 +52,12 @@ public class WorkOrderServiceImpl implements WorkOrderService {
             Long carId,
             Long serviceItemId
     ) {
+        if (!rateLimiter.tryAcquire("work-order:car:" + carId, workOrdersPerMinute, Duration.ofMinutes(1))) {
+            throw new RateLimitExceededException(
+                    "Лимит заказ-нарядов исчерпан: не больше " + workOrdersPerMinute
+                            + " в минуту на автомобиль id=" + carId);
+        }
+
         Car car = carRepository.findById(carId)
                 .orElseThrow(() -> new ResourceNotFoundException("Car not found: id=" + carId));
         ServiceItem serviceItem = serviceItemRepository.findById(serviceItemId)
@@ -51,7 +67,9 @@ public class WorkOrderServiceImpl implements WorkOrderService {
         WorkOrder workOrder = new WorkOrder(orderDate, cost, status, comment);
         workOrder.setCar(car);
         workOrder.setServiceItem(serviceItem);
-        return workOrderRepository.save(workOrder);
+        WorkOrder saved = workOrderRepository.save(workOrder);
+        serviceRatingService.addCost(serviceItemId, cost);
+        return saved;
     }
 
     @Override

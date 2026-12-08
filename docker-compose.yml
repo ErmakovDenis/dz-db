@@ -16,5 +16,11 @@ services:
       timeout: 5s
       retries: 10
 
+  redis:
+    image: redis:8.12
+    container_name: autoservice-redis
+    ports:
+      - "6380:6379"
+
 volumes:
   autoservice_pgdata:

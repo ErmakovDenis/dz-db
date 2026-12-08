@@ -7,13 +7,14 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 import ru.dz.autoservice.entity.Car;
 import ru.dz.autoservice.entity.InsurancePolicy;
 import ru.dz.autoservice.entity.Owner;
-import ru.dz.autoservice.entity.ServiceItem;
 import ru.dz.autoservice.entity.WorkOrderStatus;
 import ru.dz.autoservice.exception.ResourceNotFoundException;
+import ru.dz.autoservice.model.ServiceItemDto;
 import ru.dz.autoservice.service.CarService;
 import ru.dz.autoservice.service.InsurancePolicyService;
 import ru.dz.autoservice.service.OwnerService;
@@ -23,6 +24,7 @@ import ru.dz.autoservice.service.WorkOrderService;
 
 @Slf4j
 @Component
+@Order(1)
 @RequiredArgsConstructor
 @ConditionalOnProperty(name = "autoservice.demo.enabled", havingValue = "true")
 public class DemoRunner implements ApplicationRunner {
@@ -42,16 +44,16 @@ public class DemoRunner implements ApplicationRunner {
         Owner owner = ensureOwner();
         Car car = ensureCar(owner.getId());
         ensurePolicy(car.getId());
-        ServiceItem oil = ensureService("OIL-CHANGE", "Замена масла", "масло + фильтр", "3500.00");
-        ServiceItem diag = ensureService("DIAG", "Диагностика", "компьютерная", "2500.00");
+        ServiceItemDto oil = ensureService("OIL-CHANGE", "Замена масла", "масло + фильтр", "3500.00");
+        ServiceItemDto diag = ensureService("DIAG", "Диагностика", "компьютерная", "2500.00");
 
         if (workOrderService.findByCarVin(VIN).isEmpty()) {
             workOrderService.create(
                     LocalDate.of(2026, 11, 20), new BigDecimal("3500.00"),
-                    WorkOrderStatus.DONE, "ТО", car.getId(), oil.getId());
+                    WorkOrderStatus.DONE, "ТО", car.getId(), oil.id());
             workOrderService.create(
                     LocalDate.of(2026, 11, 24), new BigDecimal("2500.00"),
-                    WorkOrderStatus.IN_PROGRESS, "ошибки", car.getId(), diag.getId());
+                    WorkOrderStatus.IN_PROGRESS, "ошибки", car.getId(), diag.id());
         }
 
         log.info("demo ok, ownerId={}, carId={}", owner.getId(), car.getId());
@@ -89,9 +91,9 @@ public class DemoRunner implements ApplicationRunner {
         }
     }
 
-    private ServiceItem ensureService(String code, String name, String description, String price) {
+    private ServiceItemDto ensureService(String code, String name, String description, String price) {
         return serviceItemService.findActive().stream()
-                .filter(s -> code.equals(s.getCode()))
+                .filter(s -> code.equals(s.code()))
                 .findFirst()
                 .orElseGet(() -> serviceItemService.create(code, name, description, new BigDecimal(price)));
     }
